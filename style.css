@@ -1,0 +1,174 @@
+ :root {
+      --neon-cyan: #00F0FF;
+      --neon-lime: #B8FF00;
+      --neon-magenta: #FF2E93;
+      --neon-amber: #FFB800;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222222;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444444;
+    }
+
+    /* Interactive Spotlight Card */
+    .cockpit-card {
+      position: relative;
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+      overflow: hidden;
+    }
+
+    .cockpit-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(0, 240, 255, 0.09),
+        transparent 45%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cockpit-card:hover::before {
+      opacity: 1;
+    }
+
+    .cockpit-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .cockpit-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .cockpit-card-lime:hover {
+      border-color: rgba(184, 255, 0, 0.5);
+      box-shadow: 0 0 28px -10px rgba(184, 255, 0, 0.28);
+    }
+
+    .cockpit-card-cyan:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 28px -10px rgba(0, 240, 255, 0.28);
+    }
+
+    .cockpit-card-magenta:hover {
+      border-color: rgba(255, 46, 147, 0.5);
+      box-shadow: 0 0 28px -10px rgba(255, 46, 147, 0.28);
+    }
+
+    /* View Transitions */
+    .view-panel {
+      display: none;
+      animation: viewEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.995);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Live Ticker Marquee */
+    .ticker-wrap {
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 32s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Custom Neon Range Sliders */
+    input[type="range"].neon-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #141414;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+    input[type="range"].neon-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00F0FF;
+      border: 2px solid #000000;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].neon-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type="range"].neon-slider-lime::-webkit-slider-thumb {
+      background: #B8FF00;
+      box-shadow: 0 0 12px rgba(184, 255, 0, 0.8);
+    }
+
+    /* Pure Black Canvas Guarantee */
+    canvas {
+      background-color: #000000 !important;
+    }
+
+    /* Spin highlight animation for Mystery Gem */
+    @keyframes gemPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(184, 255, 0, 0.8), 0 0 30px rgba(184, 255, 0, 0.35); }
+      50% { box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.9), 0 0 40px rgba(0, 240, 255, 0.45); }
+    }
+    .gem-highlighted {
+      animation: gemPulse 1.2s ease-in-out 2;
+      border-color: #B8FF00 !important;
+    }
+  

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechScope Analytics — Interactive Tech Intelligence Cockpit</title>
+
+  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+   <link rel="stylesheet" href="style.css">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pitch: '#000000',
+            card: '#060606',
+            cardHover: '#0a0a0a',
+            neonCyan: '#00F0FF',
+            neonLime: '#B8FF00',
+            neonMagenta: '#FF2E93',
+            neonAmber: '#FFB800',
+          }
+        }
+      }
+    };
+  </script>
+
+
+   
+</head>
+<body class="bg-pitch text-white antialiased selection:bg-neonCyan/25 selection:text-neonCyan pb-24 lg:pb-10">
+
+  <!-- =========================================================
+       FLOATING TOP NAVIGATION BAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-pitch/90 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <button onclick="switchView('home')" class="flex items-center gap-3 group text-left focus:outline-none">
+        <div class="relative w-9 h-9 rounded-xl bg-pitch border border-white/20 flex items-center justify-center group-hover:border-neonCyan transition">
+          <svg class="w-5 h-5 text-neonCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-neonLime shadow-[0_0_10px_#B8FF00]"></span>
+        </div>
+        <div>
+          <div class="font-bold text-base tracking-tight leading-none text-white">TECHSCOPE</div>
+          <div class="text-[10px] font-mono tracking-[0.2em] text-neutral-400 mt-0.5">OS // v2.6</div>
+        </div>
+      </button>
+
+      <!-- Desktop 5-View Cockpit Switcher -->
+      <nav class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#070707] border border-white/10" aria-label="Primary Views">
+        <button data-view="home" onclick="switchView('home')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2">
+          <span class="font-mono text-[10px] opacity-60"></span> Pulse Hub
+        </button>
+        <button data-view="lab" onclick="switchView('lab')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2">
+          <span class="font-mono text-[10px] opacity-60"></span> Analytics Lab
+        </button>
+        <button data-view="shade" onclick="switchView('shade')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2">
+          <span class="font-mono text-[10px] opacity-60"></span> In The Shade
+        </button>
+        <button data-view="simulator" onclick="switchView('simulator')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2">
+          <span class="font-mono text-[10px] opacity-60"></span> Standout Sim
+        </button>
+        <button data-view="services" onclick="switchView('services')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2">
+          <span class="font-mono text-[10px] opacity-60"></span> Services & About
+        </button>
+      </nav>
+
+      <!-- Right Status / Shortcut Hint -->
+      <div class="flex items-center gap-2.5">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#080808] border border-white/10 text-[11px] font-mono text-neutral-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-neonLime animate-pulse"></span>
+          KEYS 1–5
+        </span>
+        <button onclick="openReportModal()" class="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-neonCyan hover:text-black text-xs font-semibold transition">
+          Custom Audit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+
+    <section id="view-home" class="view-panel active space-y-6">
+      <!-- Live Tech Radar Ticker -->
+      <div class="cockpit-card py-2.5 px-4 flex items-center gap-4">
+        <span class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-neonLime uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-neonLime animate-ping"></span>
+          LIVE RADAR
+        </span>
+        <div class="ticker-wrap flex-1">
+          <div class="ticker-track font-mono text-xs text-neutral-300 gap-8">
+            <span class="flex items-center gap-2"><strong class="text-neonLime">▲ WebGPU Browser AI</strong> +62% YoY <span class="text-neutral-500">// LOW NOISE</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonCyan">▲ Agentic AI Workflows</strong> +78% YoY <span class="text-neutral-500">// BOOMING</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonLime">▲ Local-First CRDT Apps</strong> +54% YoY <span class="text-neutral-500">// GOLDEN ZONE</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonMagenta">▼ Generic AI Wrappers</strong> -18% Margin <span class="text-neutral-500">// SATURATED</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonLime">▲ Green FinOps DevTools</strong> +48% YoY <span class="text-neutral-500">// STEALTH</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonAmber">▲ TinyML Edge IoT</strong> +45% YoY <span class="text-neutral-500">// SOLO-FRIENDLY</span></span>
+            <!-- Duplicate for seamless loop -->
+            <span class="flex items-center gap-2"><strong class="text-neonLime">▲ WebGPU Browser AI</strong> +62% YoY <span class="text-neutral-500">// LOW NOISE</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonCyan">▲ Agentic AI Workflows</strong> +78% YoY <span class="text-neutral-500">// BOOMING</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonLime">▲ Local-First CRDT Apps</strong> +54% YoY <span class="text-neutral-500">// GOLDEN ZONE</span></span>
+            <span class="flex items-center gap-2"><strong class="text-neonMagenta">▼ Generic AI Wrappers</strong> -18% Margin <span class="text-neutral-500">// SATURATED</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero + Interactive Quick Pulse Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Hero Block -->
+        <div class="lg:col-span-7 cockpit-card cockpit-card-cyan p-7 sm:p-9 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black border border-white/15 text-[11px] font-mono text-neonCyan mb-5">
+              2026–2030 EMERGING TECH INTELLIGENCE
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-white mb-4">
+              Build What’s <span class="text-neonLime">Quietly Growing</span>,<br />
+              Not What’s Already Crowded.
+            </h1>
+            <p class="text-neutral-400 text-sm sm:text-base max-w-xl leading-relaxed mb-7">
+              TechScope is an interactive intelligence cockpit that tracks booming tech domains, exposes low-scale <span class="text-white font-medium">"In The Shade"</span> niches, and calculates how you can stand out before the crowd arrives.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchView('lab')" class="px-5 py-3 rounded-xl bg-neonCyan text-black font-bold text-xs sm:text-sm hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] transition flex items-center gap-2">
+              Open Analytics Lab <span>&rarr;</span>
+            </button>
+            <button onclick="switchView('shade')" class="px-5 py-3 rounded-xl bg-black text-neonLime border border-neonLime/40 hover:bg-neonLime/10 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+              Explore Hidden Gems
+            </button>
+            <button onclick="switchView('simulator')" class="px-5 py-3 rounded-xl bg-black text-white border border-white/15 hover:border-white/40 font-semibold text-xs sm:text-sm transition">
+              Standout Simulator
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Interactive "Quick Pulse" Widget -->
+        <div class="lg:col-span-5 cockpit-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono uppercase tracking-wider text-neutral-400">QUICK PULSE // INSTANT SIGNAL</span>
+              <span class="text-[10px] font-mono text-neonCyan">INTERACTIVE</span>
+            </div>
+
+            <!-- 3 Interactive Mode Buttons -->
+            <div class="grid grid-cols-3 gap-2 p-1 rounded-xl bg-black border border-white/10 mb-5" id="quickPulseTabs">
+              <button data-pulse="booming" onclick="setQuickPulse('booming')" class="qp-btn py-2 rounded-lg text-xs font-semibold transition">Booming</button>
+              <button data-pulse="shade" onclick="setQuickPulse('shade')" class="qp-btn py-2 rounded-lg text-xs font-semibold transition">In The Shade</button>
+              <button data-pulse="crowded" onclick="setQuickPulse('crowded')" class="qp-btn py-2 rounded-lg text-xs font-semibold transition">Overcrowded</button>
+            </div>
+
+            <!-- Dynamic Quick Pulse Content -->
+            <div id="quickPulseBody" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+            <span class="text-[11px] font-mono text-neutral-500">CLICK TO INSPECT FULL DATA</span>
+            <button id="qpActionBtn" onclick="switchView('lab')" class="text-xs font-mono font-semibold text-neonCyan hover:underline">
+              Dive Deeper &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Animated KPI Counter Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="cockpit-card cockpit-card-cyan p-5">
+          <div class="text-[11px] font-mono text-neutral-400 uppercase">Domains Tracked</div>
+          <div class="text-3xl sm:text-4xl font-bold font-mono text-white mt-2">
+            <span class="kpi-num" data-target="28">0</span><span class="text-neonCyan">+</span>
+          </div>
+          <div class="text-[11px] text-neutral-500 mt-1">2023–2030 trajectories</div>
+        </div>
+        <div class="cockpit-card cockpit-card-lime p-5">
+          <div class="text-[11px] font-mono text-neutral-400 uppercase">Stealth Niches</div>
+          <div class="text-3xl sm:text-4xl font-bold font-mono text-neonLime mt-2">
+            <span class="kpi-num" data-target="8">0</span>
+          </div>
+          <div class="text-[11px] text-neutral-500 mt-1">Low-scale, high upside</div>
+        </div>
+        <div class="cockpit-card p-5">
+          <div class="text-[11px] font-mono text-neutral-400 uppercase">Avg 5-Yr CAGR</div>
+          <div class="text-3xl sm:text-4xl font-bold font-mono text-neonCyan mt-2">
+            <span class="kpi-num" data-target="46">0</span><span class="text-xl">%</span>
+          </div>
+          <div class="text-[11px] text-neutral-500 mt-1">Across Golden Zone picks</div>
+        </div>
+        <div class="cockpit-card cockpit-card-magenta p-5">
+          <div class="text-[11px] font-mono text-neutral-400 uppercase">Solo-Ready Gems</div>
+          <div class="text-3xl sm:text-4xl font-bold font-mono text-neonMagenta mt-2">
+            <span class="kpi-num" data-target="6">0</span>
+          </div>
+          <div class="text-[11px] text-neutral-500 mt-1">Shippable in 14 days</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- *********************************************************
+         VIEW 02: ANALYTICS LAB (PURE BLACK CHARTS + TECH BATTLE)
+    ********************************************************** -->
+    <section id="view-lab" class="view-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-mono text-neonCyan tracking-widest uppercase">02 // ANALYTICS LAB</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Live Trajectory, Opportunity Matrix & Tech Battle</h2>
+        </div>
+        <span class="text-xs font-mono text-neutral-400">Tip: Click any bubble in the matrix to open its Blueprint Drawer</span>
+      </div>
+
+      <!-- Charts Row (Pure Black #000000 Backgrounds) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Trajectory Chart -->
+        <div class="lg:col-span-7 cockpit-card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">2023–2030 Growth Trajectory</h3>
+              <p class="text-xs font-mono text-neutral-500">Toggle categories or individual tech lines below</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-black border border-white/10" id="trajGroupFilters">
+              <button data-group="all" onclick="filterTrajectoryGroup('all', this)" class="tg-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-black transition">All</button>
+              <button data-group="booming" onclick="filterTrajectoryGroup('booming', this)" class="tg-btn px-3 py-1 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white transition">Booming</button>
+              <button data-group="shade" onclick="filterTrajectoryGroup('shade', this)" class="tg-btn px-3 py-1 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white transition">In The Shade</button>
+            </div>
+          </div>
+
+          <!-- Individual Clickable Trend Chips -->
+          <div id="trendChips" class="flex flex-wrap gap-2 mb-4"></div>
+
+          <div class="relative h-64 sm:h-72 w-full bg-pitch">
+            <canvas id="trajectoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Builder Opportunity Matrix -->
+        <div class="lg:col-span-5 cockpit-card p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Builder Opportunity Matrix</h3>
+              <p class="text-xs font-mono text-neutral-500">Competition (X) vs. 2030 Scope (Y)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-neonLime/10 border border-neonLime/40 text-[10px] font-mono text-neonLime">
+              CLICK BUBBLES
+            </span>
+          </div>
+          <div class="relative h-72 sm:h-80 w-full bg-pitch">
+            <canvas id="opportunityChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUN INTERACTIVE FEATURE: HEAD-TO-HEAD TECH BATTLE -->
+      <div class="cockpit-card cockpit-card-magenta p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-[11px] font-mono text-neonMagenta uppercase tracking-widest">VERSUS MODE // INTERACTIVE</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">Head-to-Head Tech Battle</h3>
+          </div>
+
+          <!-- Two Domain Selectors -->
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="battleSelectA" onchange="runTechBattle()" class="bg-black border border-neonCyan/50 text-white text-xs sm:text-sm font-mono rounded-xl px-3.5 py-2 focus:outline-none focus:border-neonCyan">
+            </select>
+            <span class="text-xs font-mono font-bold text-neonMagenta px-2">VS</span>
+            <select id="battleSelectB" onchange="runTechBattle()" class="bg-black border border-neonLime/50 text-white text-xs sm:text-sm font-mono rounded-xl px-3.5 py-2 focus:outline-none focus:border-neonLime">
+            </select>
+          </div>
+        </div>
+
+        <!-- Battle Arena Output -->
+        <div id="battleArena" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- *********************************************************
+         VIEW 03: IN THE SHADE (HIDDEN GEMS VAULT)
+    ********************************************************** -->
+    <section id="view-shade" class="view-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-mono text-neonLime tracking-widest uppercase">03 // HIDDEN GEMS VAULT</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Low-Scale Niches Growing In The Shade</h2>
+        </div>
+
+        <!-- Mystery Gem Randomizer Button -->
+        <button id="spinGemBtn" onclick="spinMysteryGem()" class="px-5 py-3 rounded-xl bg-neonLime text-black font-bold text-xs sm:text-sm hover:shadow-[0_0_28px_rgba(184,255,0,0.5)] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Spin for a Hidden Niche
+        </button>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap gap-2" id="gemFilters">
+        <button data-filter="all" onclick="filterGems('all', this)" class="gem-fbtn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition">All Gems (8)</button>
+        <button data-filter="quiet" onclick="filterGems('quiet', this)" class="gem-fbtn px-4 py-1.5 rounded-full text-xs font-semibold bg-black text-neutral-300 border border-white/15 hover:border-neonLime transition">Quiet Growers</button>
+        <button data-filter="margin" onclick="filterGems('margin', this)" class="gem-fbtn px-4 py-1.5 rounded-full text-xs font-semibold bg-black text-neutral-300 border border-white/15 hover:border-neonCyan transition">High Margin</button>
+        <button data-filter="solo" onclick="filterGems('solo', this)" class="gem-fbtn px-4 py-1.5 rounded-full text-xs font-semibold bg-black text-neutral-300 border border-white/15 hover:border-neonMagenta transition">Solo-Friendly</button>
+      </div>
+
+      <!-- Gems Grid -->
+      <div id="gemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- *********************************************************
+         VIEW 04: STANDOUT SIMULATOR
+    ********************************************************** -->
+    <section id="view-simulator" class="view-panel space-y-6">
+      <div>
+        <span class="text-[11px] font-mono text-neonMagenta tracking-widest uppercase">04 // STANDOUT SIMULATOR</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Calculate Your Standout Score & Custom Roadmap</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Controls -->
+        <div class="lg:col-span-5 cockpit-card p-6 space-y-6">
+          <!-- Track Selector -->
+          <div>
+            <label class="block text-xs font-mono text-neutral-400 uppercase mb-3">1. Select Your Builder Track</label>
+            <div class="grid grid-cols-2 gap-2.5" id="simTrackBtns">
+              <button data-track="web" onclick="setSimTrack('web', this)" class="sim-tbtn px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-neonCyan text-black transition text-left">Frontend / Web</button>
+              <button data-track="ai" onclick="setSimTrack('ai', this)" class="sim-tbtn px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-black text-neutral-300 border border-white/15 hover:border-white/40 transition text-left">AI / ML</button>
+              <button data-track="fullstack" onclick="setSimTrack('fullstack', this)" class="sim-tbtn px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-black text-neutral-300 border border-white/15 hover:border-white/40 transition text-left">Full-Stack</button>
+              <button data-track="automation" onclick="setSimTrack('automation', this)" class="sim-tbtn px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-black text-neutral-300 border border-white/15 hover:border-white/40 transition text-left">Automation / No-Code</button>
+            </div>
+          </div>
+
+          <!-- Risk Appetite Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-2">
+              <span class="text-neutral-400 uppercase">2. Risk Appetite</span>
+              <span id="riskLabel" class="text-neonCyan font-semibold">Balanced (60%)</span>
+            </div>
+            <input id="riskSlider" type="range" min="10" max="100" value="60" oninput="updateSimulator()" class="neon-slider" />
+            <div class="flex justify-between text-[10px] font-mono text-neutral-500 mt-1.5">
+              <span>SAFE / PROVEN</span>
+              <span>CONTRARIAN / STEALTH</span>
+            </div>
+          </div>
+
+          <!-- Weekly Hours Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-2">
+              <span class="text-neutral-400 uppercase">3. Weekly Build Hours</span>
+              <span id="hoursLabel" class="text-neonLime font-semibold">15 hrs / week</span>
+            </div>
+            <input id="hoursSlider" type="range" min="4" max="40" value="15" oninput="updateSimulator()" class="neon-slider neon-slider-lime" />
+            <div class="flex justify-between text-[10px] font-mono text-neutral-500 mt-1.5">
+              <span>4 HRS (WEEKEND)</span>
+              <span>40 HRS (FULL-TIME)</span>
+            </div>
+          </div>
+
+          <!-- Gauge Card inside Left Column -->
+          <div class="pt-4 border-t border-white/10 flex items-center gap-5">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="#161616" stroke-width="8"></circle>
+                <circle id="scoreRing" cx="50" cy="50" r="42" fill="none" stroke="#B8FF00" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="60" style="transition: stroke-dashoffset 0.45s ease, stroke 0.3s ease;"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="standoutScoreVal" class="text-2xl font-bold font-mono text-white">82</span>
+                <span class="text-[9px] font-mono text-neutral-400">SCORE</span>
+              </div>
+            </div>
+            <div>
+              <div id="scoreTier" class="text-sm font-bold text-neonLime">HIGH-LEVERAGE CONTRARIAN</div>
+              <p id="scoreDesc" class="text-xs text-neutral-400 mt-1 leading-relaxed">Strong differentiation potential with low direct competition.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Roadmap Output -->
+        <div class="lg:col-span-7 cockpit-card cockpit-card-lime p-6 flex flex-col justify-between space-y-5" id="simOutput">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- *********************************************************
+         VIEW 05: SERVICES & ABOUT US
+    ********************************************************** -->
+    <section id="view-services" class="view-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-mono text-neonCyan tracking-widest uppercase">05 // SERVICES & ABOUT</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Work With TechScope Analytics</h2>
+        </div>
+        <button onclick="openReportModal()" class="px-5 py-2.5 rounded-xl bg-neonCyan text-black font-bold text-xs sm:text-sm hover:shadow-[0_0_24px_rgba(0,240,255,0.45)] transition">
+          Request Custom Report
+        </button>
+      </div>
+
+      <!-- Interactive Expandable Service Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Service 1 -->
+        <div onclick="toggleService(this)" class="cockpit-card cockpit-card-cyan p-6 cursor-pointer group">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono text-neonCyan">SERVICE // 01</span>
+            <span class="svc-plus text-xs font-mono text-neutral-400 group-hover:text-white">+ EXPAND</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Trend Intelligence Audits</h3>
+          <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+            Custom radar reports mapping emerging GitHub velocity, funding signals, and low-noise entry points in your industry.
+          </p>
+          <div class="svc-details hidden mt-4 pt-4 border-t border-white/10 space-y-2 text-xs text-neutral-300 font-mono">
+            <div>• 15-Page Signal & Saturation Matrix</div>
+            <div>• Top 5 "In The Shade" Opportunities</div>
+            <div>• 60-Min Strategy Walkthrough</div>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div onclick="toggleService(this)" class="cockpit-card cockpit-card-lime p-6 cursor-pointer group">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono text-neonLime">SERVICE // 02</span>
+            <span class="svc-plus text-xs font-mono text-neutral-400 group-hover:text-white">+ EXPAND</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Niche MVP Validation</h3>
+          <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+            Rapidly validate low-scale startup ideas with architecture blueprints, tech-stack selection, and 14-day shipping plans.
+          </p>
+          <div class="svc-details hidden mt-4 pt-4 border-t border-white/10 space-y-2 text-xs text-neutral-300 font-mono">
+            <div>• Zero-Bloat Tech Stack Spec</div>
+            <div>• Competition & Pricing Audit</div>
+            <div>• 14-Day Interactive Prototype Plan</div>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div onclick="toggleService(this)" class="cockpit-card cockpit-card-magenta p-6 cursor-pointer group">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono text-neonMagenta">SERVICE // 03</span>
+            <span class="svc-plus text-xs font-mono text-neutral-400 group-hover:text-white">+ EXPAND</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Standout Product Strategy</h3>
+          <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+            Position your product, portfolio, or developer brand so you escape generic clones and own a memorable category.
+          </p>
+          <div class="svc-details hidden mt-4 pt-4 border-t border-white/10 space-y-2 text-xs text-neutral-300 font-mono">
+            <div>• Anti-Cliché Positioning Playbook</div>
+            <div>• Interactive Demo & Launch Narrative</div>
+            <div>• Distribution & Community Roadmap</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Concise About Us Block -->
+      <div class="cockpit-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <span class="text-[11px] font-mono text-neonLime uppercase tracking-widest">ABOUT TECHSCOPE ANALYTICS</span>
+          <h3 class="text-2xl font-bold text-white">Cutting Through Tech Hype to Find Buildable Reality.</h3>
+          <p class="text-sm text-neutral-400 leading-relaxed">
+            TechScope Analytics was built for builders, students, and founders tired of chasing overcrowded trends. We combine open-source momentum, hiring shifts, and saturation scoring to spotlight high-scope niches while they are still quiet—so you can ship first and stand out naturally.
+          </p>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-black border border-white/10">
+            <div class="text-xl font-bold font-mono text-neonCyan">100%</div>
+            <div class="text-[10px] font-mono text-neutral-400 mt-1">SIGNAL-FIRST</div>
+          </div>
+          <div class="p-4 rounded-xl bg-black border border-white/10">
+            <div class="text-xl font-bold font-mono text-neonLime">2030</div>
+            <div class="text-[10px] font-mono text-neutral-400 mt-1">HORIZON</div>
+          </div>
+          <div class="p-4 rounded-xl bg-black border border-white/10">
+            <div class="text-xl font-bold font-mono text-neonMagenta">0%</div>
+            <div class="text-[10px] font-mono text-neutral-400 mt-1">HYPE FLUFF</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MOBILE FLOATING BOTTOM PILL SWITCHER
+  ========================================================== -->
+  <nav class="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 p-1.5 rounded-full bg-[#090909]/95 backdrop-blur-xl border border-white/15 shadow-[0_0_30px_rgba(0,0,0,0.9)]">
+    <button data-view="home" onclick="switchView('home')" class="mob-pill px-3 py-2 rounded-full text-[11px] font-mono font-semibold transition">Home</button>
+    <button data-view="lab" onclick="switchView('lab')" class="mob-pill px-3 py-2 rounded-full text-[11px] font-mono font-semibold transition">Lab</button>
+    <button data-view="shade" onclick="switchView('shade')" class="mob-pill px-3 py-2 rounded-full text-[11px] font-mono font-semibold transition">Shade</button>
+    <button data-view="simulator" onclick="switchView('simulator')" class="mob-pill px-3 py-2 rounded-full text-[11px] font-mono font-semibold transition">Sim</button>
+    <button data-view="services" onclick="switchView('services')" class="mob-pill px-3 py-2 rounded-full text-[11px] font-mono font-semibold transition">Info</button>
+  </nav>
+
+  <!-- =========================================================
+       SLIDE-OVER BLUEPRINT DRAWER (FOR GEMS & MATRIX BUBBLES)
+  ========================================================== -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="blueprintDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-[#050505] border-l border-white/15 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-6 border-b border-white/10 flex items-start justify-between gap-4">
+      <div>
+        <span id="drawerBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase mb-2"></span>
+        <h3 id="drawerTitle" class="text-2xl font-bold text-white"></h3>
+        <p id="drawerSubtitle" class="text-xs font-mono text-neutral-400 mt-1"></p>
+      </div>
+      <button onclick="closeDrawer()" class="p-2 rounded-xl bg-black border border-white/15 text-neutral-400 hover:text-white transition" aria-label="Close drawer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Drawer Internal Tabs -->
+    <div class="px-6 pt-4 flex gap-2 border-b border-white/10 overflow-x-auto" id="drawerTabs">
+      <button data-dtab="overview" onclick="setDrawerTab('overview')" class="dtab-btn pb-3 px-2 text-xs font-mono font-semibold border-b-2 transition">Overview</button>
+      <button data-dtab="stack" onclick="setDrawerTab('stack')" class="dtab-btn pb-3 px-2 text-xs font-mono font-semibold border-b-2 transition">Tech Stack</button>
+      <button data-dtab="standout" onclick="setDrawerTab('standout')" class="dtab-btn pb-3 px-2 text-xs font-mono font-semibold border-b-2 transition">Standout Angle</button>
+      <button data-dtab="mvp" onclick="setDrawerTab('mvp')" class="dtab-btn pb-3 px-2 text-xs font-mono font-semibold border-b-2 transition">14-Day MVP</button>
+    </div>
+
+    <!-- Drawer Content -->
+    <div id="drawerBody" class="p-6 overflow-y-auto flex-1 space-y-5 text-sm"></div>
+  </aside>
+
+  <!-- =========================================================
+       REQUEST CUSTOM REPORT MODAL
+  ========================================================== -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#060606] border border-white/15 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono text-neonCyan uppercase">CUSTOM INTELLIGENCE</span>
+          <h3 class="text-xl font-bold text-white">Request Custom Report</h3>
+        </div>
+        <button onclick="closeReportModal()" class="p-1.5 rounded-lg bg-black border border-white/15 text-neutral-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="reportForm" onsubmit="submitReportForm(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-mono text-neutral-400 mb-1">YOUR NAME</label>
+          <input required type="text" placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white focus:outline-none focus:border-neonCyan" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono text-neutral-400 mb-1">WORK / STUDENT EMAIL</label>
+          <input required type="email" placeholder="you@domain.com" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white focus:outline-none focus:border-neonCyan" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono text-neutral-400 mb-1">DOMAIN OF INTEREST</label>
+          <select class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white focus:outline-none focus:border-neonCyan">
+            <option>In The Shade Niche Audit</option>
+            <option>AI & Agentic Workflows</option>
+            <option>Solo-Builder MVP Validation</option>
+            <option>Career / Portfolio Standout Strategy</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-neonLime text-black font-bold text-sm hover:shadow-[0_0_24px_rgba(184,255,0,0.45)] transition">
+          Send Request &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION CONTAINER
+  ========================================================== -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+ <script src="script.js"></script>
+   
+</body>
+</html>
